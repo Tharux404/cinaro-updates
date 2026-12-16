@@ -448,14 +448,12 @@
       toastTimer = setTimeout(() => t.classList.remove("show"), 6000);
     }
 
-    function startDownload() {
-      // Starts the installer download straight away; the page stays open
-      const a = document.createElement("a");
-      a.href = DIRECT_URL;
-      a.rel = "noopener";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+    async function startDownload() {
+      // Uses the installer the newest release really has (looked up when the page
+      // opened), so a renamed or removed extra file can't break the button.
+      // A download link keeps this page open while the file downloads.
+      const info = installer || (await loadLatest());
+      window.location.href = info ? info.url : DIRECT_URL;
       toast(installer ? `Downloading CINARO ${installer.version}… Open the file when it finishes.` : "Downloading CINARO… Open the file when it finishes.");
     }
 
